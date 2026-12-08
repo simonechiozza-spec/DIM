@@ -1,3 +1,4 @@
+import CleanupPanel from 'app/vault-control/CleanupPanel';
 import CheckButton from 'app/dim-ui/CheckButton';
 import ClassIcon from 'app/dim-ui/ClassIcon';
 import { VirtualList, WindowVirtualList } from 'app/dim-ui/VirtualList';
@@ -79,6 +80,7 @@ export default function ItemFeed({ page }: { page?: boolean }) {
 
   const header = (
     <>
+      {page && <CleanupPanel />}
       <CheckButton name="hideTagged" checked={hideTagged} onChange={setHideTagged}>
         {t('ItemFeed.HideTagged')}
       </CheckButton>
