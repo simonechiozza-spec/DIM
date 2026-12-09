@@ -558,7 +558,6 @@ export default (env: Env) => {
       // These are set from the GitHub secrets
       $DIM_WEB_API_KEY: JSON.stringify(process.env.WEB_API_KEY),
       $DIM_WEB_CLIENT_ID: JSON.stringify(process.env.WEB_OAUTH_CLIENT_ID),
-      $DIM_WEB_CLIENT_SECRET: JSON.stringify(process.env.WEB_OAUTH_CLIENT_SECRET),
       $DIM_API_KEY: JSON.stringify(process.env.DIM_API_KEY),
       $ANALYTICS_PROPERTY: JSON.stringify(analyticsProperty),
       $PUBLIC_PATH: JSON.stringify(publicPath),
