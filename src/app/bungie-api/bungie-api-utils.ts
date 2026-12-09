@@ -4,6 +4,8 @@ const runtimeConfiguration = (
   globalThis as { dvcBungieConfiguration?: { apiKey?: string; clientId?: string } }
 ).dvcBungieConfiguration;
 
+export const isVaultControlHosted = Boolean(runtimeConfiguration);
+
 export const API_KEY =
   $DIM_FLAVOR !== 'dev'
     ? (runtimeConfiguration?.apiKey ?? $DIM_WEB_API_KEY)
