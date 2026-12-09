@@ -23,7 +23,5 @@ export function oauthClientId(): string {
 }
 
 export function oauthClientSecret(): string {
-  return $DIM_FLAVOR !== 'dev'
-    ? $DIM_WEB_CLIENT_SECRET
-    : localStorage.getItem('oauthClientSecret')!;
+  return localStorage.getItem('oauthClientSecret')!;
 }
