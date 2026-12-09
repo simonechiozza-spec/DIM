@@ -45,12 +45,16 @@ export async function exchangeBungieToken(request, env, fetchToken = fetch) {
     result = await fetchToken(tokenEndpoint, {
       method: 'POST',
       body,
-      redirect: 'error',
+      redirect: 'manual',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
     });
-  } catch {
+  } catch (error) {
+    console.error('Bungie OAuth network failure', error?.name ?? 'UnknownError');
     return json({ error: 'bungie_unavailable' }, 502);
   }
   if (!result.ok) {
+    console.error('Bungie OAuth HTTP status', result.status);
+
     return json(
       { error: result.status < 500 ? 'bungie_rejected_request' : 'bungie_unavailable' },
       result.status < 500 ? result.status : 502,
