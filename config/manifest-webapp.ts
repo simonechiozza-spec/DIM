@@ -1,7 +1,7 @@
 export default function createWebAppManifest(publicPath: string) {
   return {
-    name: 'Destiny Item Manager',
-    short_name: 'DIM',
+    name: 'Destiny Vault Control',
+    short_name: 'Vault Control',
     description: 'An item and loadout manager for Destiny.',
     icons: [
       {

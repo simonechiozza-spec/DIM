@@ -2,6 +2,7 @@ import { convertToError } from 'app/utils/errors';
 import { delay } from 'app/utils/promises';
 import { PlatformErrorCodes, ServerResponse } from 'bungie-api-ts/destiny2';
 import { HttpClient, HttpClientConfig } from 'bungie-api-ts/http';
+import { isVaultControlHosted } from './bungie-api-utils';
 
 /**
  * an error indicating a non-200 response code
@@ -140,6 +141,10 @@ export function createHttpClient(fetchFunction: typeof fetch, apiKey: string): H
         ...(config.body ? { 'Content-Type': 'application/json' } : undefined),
       },
       credentials: 'omit',
+      signal:
+        isVaultControlHosted && config.url.endsWith('/LinkedProfiles/')
+          ? AbortSignal.timeout(20_000)
+          : undefined,
     });
 
     if ($featureFlags.simulateBungieMaintenance) {

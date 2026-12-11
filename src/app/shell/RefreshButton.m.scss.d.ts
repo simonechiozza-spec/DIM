@@ -4,6 +4,7 @@ interface CssExports {
   'errorDetails': string;
   'errorTooltip': string;
   'outOfDate': string;
+  'profileTime': string;
   'refreshButton': string;
   'userIsPlaying': string;
 }

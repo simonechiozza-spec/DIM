@@ -15,6 +15,7 @@ import {
   PlatformErrorCodes,
 } from 'bungie-api-ts/destiny2';
 import { UserInfoCard } from 'bungie-api-ts/user';
+import { isVaultControlHosted } from '../bungie-api/bungie-api-utils';
 import { getCharacters } from '../bungie-api/destiny1-api';
 import { getLinkedAccounts } from '../bungie-api/destiny2-api';
 import { removeToken } from '../bungie-api/oauth-tokens';
@@ -85,7 +86,7 @@ export function getDestinyAccountsForBungieAccount(
   return async (dispatch) => {
     try {
       const linkedAccounts = await getLinkedAccounts(bungieMembershipId);
-      const platforms = await generatePlatforms(linkedAccounts);
+      const platforms = await generatePlatforms(linkedAccounts, !isVaultControlHosted);
       if (platforms.length === 0) {
         showNotification({
           type: 'warning',
@@ -127,6 +128,7 @@ function formatBungieName(destinyAccount: DestinyProfileUserInfoCard | UserInfoC
  */
 export async function generatePlatforms(
   accounts: DestinyLinkedProfilesResponse,
+  includeDestiny1 = true,
 ): Promise<DestinyAccount[]> {
   // accounts with errors could have had D1 characters!
   const accountPromises = accounts.profiles
@@ -143,10 +145,14 @@ export async function generatePlatforms(
 
       // For accounts that were folded into Cross Save, only consider them as D1 accounts.
       if (destinyAccount.isOverridden) {
-        return couldBeD1Account(destinyAccount) ? [findD1Characters(account)] : [];
+        return includeDestiny1 && couldBeD1Account(destinyAccount)
+          ? [findD1Characters(account)]
+          : [];
       }
 
-      return couldBeD1Account(destinyAccount) ? [account, findD1Characters(account)] : [account];
+      return includeDestiny1 && couldBeD1Account(destinyAccount)
+        ? [account, findD1Characters(account)]
+        : [account];
     })
     .concat(
       // Profiles with errors could be D1 accounts
@@ -169,10 +175,12 @@ export async function generatePlatforms(
           errorProfile.errorCode === PlatformErrorCodes.DestinyLegacyPlatformInaccessible
         ) {
           // If the error positively identifies this as not being a D2 account, only look for D1 accounts
-          return couldBeD1Account(destinyAccount) ? [findD1Characters(account)] : [];
+          return includeDestiny1 && couldBeD1Account(destinyAccount)
+            ? [findD1Characters(account)]
+            : [];
         } else {
           // Otherwise, this could be a D2 account while the API is having trouble.
-          return couldBeD1Account(destinyAccount)
+          return includeDestiny1 && couldBeD1Account(destinyAccount)
             ? [account, findD1Characters(account)]
             : [account];
         }
