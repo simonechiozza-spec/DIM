@@ -1,6 +1,6 @@
 import { infoLog } from 'app/utils/log';
 import { dedupePromise } from 'app/utils/promises';
-import { oauthClientId, oauthClientSecret } from './bungie-api-utils';
+import { isVaultControlHosted, oauthClientId, oauthClientSecret } from './bungie-api-utils';
 import { toHttpStatusError } from './http-client';
 import { Token, Tokens, setToken } from './oauth-tokens';
 
@@ -28,6 +28,7 @@ export const getAccessTokenFromRefreshToken = dedupePromise(
     });
     const response = await fetch(TOKEN_URL, {
       method: 'POST',
+      signal: isVaultControlHosted ? AbortSignal.timeout(20_000) : undefined,
       body,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',

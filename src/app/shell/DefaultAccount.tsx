@@ -54,7 +54,7 @@ export default function DefaultAccount() {
 
   // Show a loading screen while we're still loading accounts.
   // If currentAccountMembershipId is set we'll redirect immediately, we don't need to load accounts
-  if (!accountsLoaded && !currentAccountMembershipId) {
+  if (!accountsLoaded && !currentAccountMembershipId && !accountsError) {
     return <ShowPageLoading message={t('Loading.Accounts')} />;
   }
 
