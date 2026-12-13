@@ -1,12 +1,19 @@
 import { infoLog } from 'app/utils/log';
 import { dedupePromise } from 'app/utils/promises';
-import { oauthClientId, oauthClientSecret } from './bungie-api-utils';
+import { isVaultControlHosted, oauthClientId, oauthClientSecret } from './bungie-api-utils';
 import { toHttpStatusError } from './http-client';
 import { Token, Tokens, setToken } from './oauth-tokens';
 
 // all these api url params don't match our variable naming conventions
 
-const TOKEN_URL = 'https://www.bungie.net/platform/app/oauth/token/';
+const TOKEN_URL =
+  $DIM_FLAVOR === 'dev' ? 'https://www.bungie.net/platform/app/oauth/token/' : '/api/bungie-token';
+
+function developerCredentials(): Record<string, string> {
+  return $DIM_FLAVOR === 'dev'
+    ? { client_id: oauthClientId(), client_secret: oauthClientSecret() }
+    : {};
+}
 
 /**
  * Get a new token given a valid refresh token. This can throw with a
@@ -17,11 +24,11 @@ export const getAccessTokenFromRefreshToken = dedupePromise(
     const body = new URLSearchParams({
       grant_type: 'refresh_token',
       refresh_token: refreshToken.value,
-      client_id: oauthClientId(),
-      client_secret: oauthClientSecret(),
+      ...developerCredentials(),
     });
     const response = await fetch(TOKEN_URL, {
       method: 'POST',
+      signal: isVaultControlHosted ? AbortSignal.timeout(20_000) : undefined,
       body,
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -42,8 +49,7 @@ export async function getAccessTokenFromCode(code: string): Promise<Tokens> {
   const body = new URLSearchParams({
     grant_type: 'authorization_code',
     code,
-    client_id: oauthClientId(),
-    client_secret: oauthClientSecret(),
+    ...developerCredentials(),
   });
   const response = await fetch(TOKEN_URL, {
     method: 'POST',

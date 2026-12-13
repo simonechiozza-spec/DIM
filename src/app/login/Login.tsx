@@ -7,7 +7,7 @@ import { useThunkDispatch } from 'app/store/thunk-dispatch';
 import { isAppStoreVersion } from 'app/utils/browsers';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { oauthClientId } from '../bungie-api/bungie-api-utils';
+import { API_KEY, oauthClientId } from '../bungie-api/bungie-api-utils';
 import * as styles from './Login.m.scss';
 
 export const dimApiHelpLink = userGuideUrl('DIM-Sync');
@@ -48,7 +48,7 @@ export default function Login() {
   // If API permissions had been explicitly disabled before, don't even show the option to enable DIM Sync
   const apiPermissionPreviouslyDisabled = localStorage.getItem('dim-api-enabled') === 'false';
   const [apiPermissionGranted, setApiPermissionGranted] = useState(() => {
-    const enabled = localStorage.getItem('dim-api-enabled') !== 'false';
+    const enabled = Boolean($DIM_API_KEY && localStorage.getItem('dim-api-enabled') === 'true');
     localStorage.setItem('dim-api-enabled', JSON.stringify(enabled));
     return enabled;
   });
@@ -64,6 +64,17 @@ export default function Login() {
     exportBackupData(data);
   };
 
+  if (!API_KEY || !clientId) {
+    return (
+      <section className={styles.billboard}>
+        <h1>Destiny Vault Control</h1>
+        <p className={styles.explanation}>
+          La registrazione Bungie della nuova app è in preparazione.
+        </p>
+      </section>
+    );
+  }
+
   return (
     <div className={styles.billboard}>
       <h1>{t('Views.Login.Permission')}</h1>
@@ -78,31 +89,33 @@ export default function Login() {
           {t('Views.Login.NewAccount')}
         </a>
       </div>
-      <section className={styles.dimSync}>
-        <CheckButton
-          name="apiPermissionGranted"
-          className={styles.dimSyncCheckbox}
-          checked={apiPermissionGranted}
-          onChange={onApiPermissionChange}
-        >
-          {t('Storage.EnableDimApi')}
-        </CheckButton>
-        <div className={styles.fineprint}>
-          {t('Storage.DimApiFinePrint')}{' '}
-          <ExternalLink href={dimApiHelpLink}>{t('Storage.LearnMore')}</ExternalLink>
-        </div>
-        {apiPermissionPreviouslyDisabled && apiPermissionGranted && (
-          <div className={styles.warning}>
-            {t('Views.Login.EnableDimSyncWarning')}
-            <button type="button" className="dim-button" onClick={onExportData}>
-              {t('Storage.Export')}
-            </button>
+      {$DIM_API_KEY && (
+        <section className={styles.dimSync}>
+          <CheckButton
+            name="apiPermissionGranted"
+            className={styles.dimSyncCheckbox}
+            checked={apiPermissionGranted}
+            onChange={onApiPermissionChange}
+          >
+            {t('Storage.EnableDimApi')}
+          </CheckButton>
+          <div className={styles.fineprint}>
+            {t('Storage.DimApiFinePrint')}{' '}
+            <ExternalLink href={dimApiHelpLink}>{t('Storage.LearnMore')}</ExternalLink>
           </div>
-        )}
-        {!apiPermissionPreviouslyDisabled && !apiPermissionGranted && (
-          <div className={styles.warning}>{t('Storage.DimSyncNotEnabled')}</div>
-        )}
-      </section>
+          {apiPermissionPreviouslyDisabled && apiPermissionGranted && (
+            <div className={styles.warning}>
+              {t('Views.Login.EnableDimSyncWarning')}
+              <button type="button" className="dim-button" onClick={onExportData}>
+                {t('Storage.Export')}
+              </button>
+            </div>
+          )}
+          {!apiPermissionPreviouslyDisabled && !apiPermissionGranted && (
+            <div className={styles.warning}>{t('Storage.DimSyncNotEnabled')}</div>
+          )}
+        </section>
+      )}
       <section className={styles.section}>
         <ExternalLink href={loginHelpLink}>{t('Views.Login.LearnMore')}</ExternalLink> |{' '}
         <Link to="/privacy">Privacy Policy</Link>

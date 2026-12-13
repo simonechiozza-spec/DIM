@@ -69,6 +69,12 @@ export default function RefreshButton({ className }: { className?: string }) {
 
   const outOfDate = useProfileOutOfDate();
   const profileError = useSelector(profileErrorSelector);
+  const profileMinted = useSelector(profileMintedSelector);
+  const profileTime =
+    profileMinted.getTime() > 0
+      ? profileMinted.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+      : undefined;
+  const refreshLabel = t('Header.Refresh') + (autoRefresh ? `\n${t('Header.AutoRefresh')}` : '');
   const showOutOfDateWarning = outOfDate && !active && !autoRefresh;
 
   return (
@@ -77,10 +83,16 @@ export default function RefreshButton({ className }: { className?: string }) {
         type="button"
         className={clsx(styles.refreshButton, className, { disabled })}
         onClick={refresh}
-        title={t('Header.Refresh') + (autoRefresh ? `\n${t('Header.AutoRefresh')}` : '')}
+        title={refreshLabel}
+        aria-label={profileTime ? `${refreshLabel} · ${profileTime}` : refreshLabel}
         aria-keyshortcuts="R"
       >
         <AppIcon icon={refreshIcon} spinning={spin !== 0} />
+        {profileTime && (
+          <time className={styles.profileTime} dateTime={profileMinted.toISOString()}>
+            {profileTime}
+          </time>
+        )}
         {autoRefresh && <div className={styles.userIsPlaying} />}
         {(profileError || showOutOfDateWarning) && (
           <div className={styles.outOfDate}>

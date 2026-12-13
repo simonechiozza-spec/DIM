@@ -39,6 +39,7 @@ import ItemPickerContainer from '../item-picker/ItemPickerContainer';
 import ItemPopupContainer from '../item-popup/ItemPopupContainer';
 import * as styles from './Destiny.m.scss';
 import ErrorPanel from './ErrorPanel';
+import GuardianCommandCenter from './GuardianCommandCenter';
 
 // TODO: Could be slightly better to group these a bit, but for now we break them each into a separate chunk.
 const Inventory = lazy(
@@ -88,6 +89,7 @@ export default function Destiny() {
     10,
   ) as DestinyVersion;
   const accountsLoaded = useSelector(accountsLoadedSelector);
+  const accountsError = useSelector((state: RootState) => state.accounts.accountsError);
   const currentAccount = useSelector(currentAccountSelector);
   const account = useSelector((state: RootState) =>
     accountsSelector(state).find(
@@ -148,6 +150,14 @@ export default function Destiny() {
   }, []);
   useHotkeys(hotkeys);
 
+  if (!accountsLoaded && accountsError) {
+    return (
+      <div className="dim-page">
+        <ErrorPanel error={accountsError} title={t('Accounts.ErrorLoading')} showReload />
+      </div>
+    );
+  }
+
   if (
     !accountsLoaded ||
     // This delays to wait for current account to be set in Redux so we don't get ahead of ourselves
@@ -199,7 +209,16 @@ export default function Destiny() {
               path="inventory"
               element={
                 <ErrorBoundary name="inventory" key="inventory">
-                  <Inventory account={account} />
+                  {account.destinyVersion === 2 ? (
+                    <GuardianCommandCenter
+                      key={account.membershipId}
+                      membershipId={account.membershipId}
+                    >
+                      <Inventory account={account} />
+                    </GuardianCommandCenter>
+                  ) : (
+                    <Inventory account={account} />
+                  )}
                 </ErrorBoundary>
               }
             />

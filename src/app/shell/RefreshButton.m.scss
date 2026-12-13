@@ -7,6 +7,12 @@
   position: relative;
 }
 
+.profileTime {
+  margin-inline-start: 0.4em;
+  font-size: 0.75em;
+  font-variant-numeric: tabular-nums;
+}
+
 .userIsPlaying {
   background-color: #3fe700;
   // Just for fun - on Safari, on wide color displays, this is a very bright green

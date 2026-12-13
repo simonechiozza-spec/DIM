@@ -71,7 +71,9 @@ function useAutoRefresh() {
         // Don't auto reload on the optimizer page, it makes it recompute all the time
         !onOptimizerPage
       ) {
-        throttledRefresh(); // Trigger the refresh assuming we haven't just refreshed
+        if (!throttledRefresh()) {
+          startTimer();
+        }
       } else if (hasActivePromises) {
         // We were blocked by active promises (transfers, etc.) Try again once
         // the loading tracker goes back to inactive.
@@ -115,7 +117,7 @@ function useScheduledAutoRefresh() {
   const startTimer = useCallback(() => {
     // Cancel any ongoing timer before restarting
     clearTimer();
-    if (autoRefresh) {
+    if (autoRefresh && !document.hidden) {
       refreshAccountDataInterval.current = window.setTimeout(
         triggerTryRefresh,
         destinyProfileRefreshInterval * 1000,
@@ -129,8 +131,12 @@ function useScheduledAutoRefresh() {
   // Start the timer right away
   useEffect(() => {
     startTimer();
-    return () => clearTimer();
-  }, [startTimer, autoRefresh /* start/stop the timer if autorefresh changes */]);
+    document.addEventListener('visibilitychange', startTimer);
+    return () => {
+      document.removeEventListener('visibilitychange', startTimer);
+      clearTimer();
+    };
+  }, [startTimer]);
 
   return startTimer;
 }
@@ -144,11 +150,12 @@ function useThrottledRefresh() {
   const lastRefreshTimestamp = useRef(0);
   const refresh = useCallback(() => {
     if (Date.now() - lastRefreshTimestamp.current < destinyProfileMinimumRefreshInterval * 1000) {
-      return;
+      return false;
     }
     // Ping the refresh$ event bus, which pages can listen to to actually perform data refreshing
     triggerRefresh();
     lastRefreshTimestamp.current = Date.now();
+    return true;
   }, [destinyProfileMinimumRefreshInterval]);
   return refresh;
 }

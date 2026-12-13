@@ -47,6 +47,15 @@ beforeEach(() => {
 });
 
 describe('generatePlatforms', () => {
+  it('does not request Destiny 1 when listing only Destiny 2 accounts', async () => {
+    const platforms = await generatePlatforms(
+      linkedAccounts as unknown as DestinyLinkedProfilesResponse,
+      false,
+    );
+    expect(platforms.map((platform) => platform.destinyVersion)).toEqual([2]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('gets one D2 account and one D1 account', async () => {
     const platforms = await generatePlatforms(
       linkedAccounts as unknown as DestinyLinkedProfilesResponse,
